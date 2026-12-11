@@ -118,9 +118,9 @@ AI エージェントは、指示のしかたによっては**作業フォルダ
 
 **機能仕様**
 
-- 表示：接続状態・ARM 状態・フライトモード・GPS 座標・高度（リアルタイム）
+- 表示：接続状態・ARM 状態・フライトモード・GPS 座標・高度・ヘディング（リアルタイム）
 - 地図：機体の現在位置と航跡
-- 操作：ARM / TAKEOFF（高度指定）/ LAND / GoTo（緯度・経度・高度）/ モード変更
+- 操作：ARM / DISARM / TAKEOFF（高度指定）/ LAND / GoTo（緯度・経度・高度）/ モード変更
 
 > **演習では完成版を使います（3分クッキング）。** アプリの生成（2.1）は宿題です。演習時間中は完成・素版 **`webapp-blueos/drone-web-app/`** をワークフォルダにコピーして、ローカル動作確認（2.2）を行います。
 
@@ -144,7 +144,7 @@ claude        # または codex / copilot（CLI 版）
 # → 「build-prompt.md の指示に従ってアプリを生成して」と依頼する
 ```
 
-> `build-prompt.md` は冒頭でアプリ名（既定 `drone-web-app`）と作成先パス（未指定ならプロンプトのある場所）を確定させます。生成されるアプリは `<ワークフォルダ>/drone-web-app/` 配下になります。
+> `build-prompt.md` では、アプリ名は未指定なら質問されず既定の `drone-web-app` になり、作成先は **AI エージェントを起動したフォルダ配下**になります。2.1 の手順どおりワークフォルダで起動すれば、生成されるアプリは `<ワークフォルダ>/drone-web-app/` 配下になります。
 >
 > このアプリは第4部で **そのまま Docker 化・BlueOS Extension 化**します。BlueOS で動かすための要件は `/dronify-blueos` が適用するので、ここでは「ローカルで動く Web アプリ」を作ることに集中します。
 
@@ -163,7 +163,7 @@ cp -r ~/GitHub/droneschool/webapp-blueos/drone-web-app ~/GitHub/droneschool/work
 ```bash
 # ③ アプリ起動（接続先をローカル SITL に上書き）
 cd ~/GitHub/droneschool/workshop/<term_no>/<fname-lname>/drone-web-app/backend
-MAV_ENDPOINT=tcp:127.0.0.1:5762 uvicorn main:app --host 0.0.0.0 --port 9999
+MAV_ENDPOINT=tcp:127.0.0.1:5762 uvicorn main:app --host 127.0.0.1 --port 9999
 ```
 <div style="page-break-before:always"></div>
 
@@ -171,7 +171,7 @@ MAV_ENDPOINT=tcp:127.0.0.1:5762 uvicorn main:app --host 0.0.0.0 --port 9999
 
 ![ローカル SITL で動作する Drone Web App](media/drone-webapp-010.png)
 
-> 接続先は環境変数 `MAV_ENDPOINT` で切り替えます。未指定だと BlueOS 用の既定値（`udpout:host.docker.internal:14550`）になるため、ローカルでは `tcp:127.0.0.1:5762` を明示します。**同じコード・同じイメージのまま、接続先だけを差し替えて** ローカル SITL（WSL）→ BlueOS 内蔵 SITL へ移行できるのがポイントです。
+> 接続先は環境変数 `MAV_ENDPOINT` で切り替えます。宿題で `build-prompt.md` から自分で生成したアプリも `MAV_ENDPOINT` に対応しており、未指定ならローカル SITL 用の既定値 `tcp:127.0.0.1:5762` に接続します（そのまま動きます）。一方、完成版（BlueOS 版を含む）は未指定だと BlueOS 用の既定値（`udpout:host.docker.internal:14550`）になるため、ローカルでは `tcp:127.0.0.1:5762` を明示します。**同じコード・同じイメージのまま、接続先だけを差し替えて** ローカル SITL（WSL）→ BlueOS 内蔵 SITL へ移行できるのがポイントです。
 
 **成果物:** ローカル SITL で地図・テレメトリ・操作ができる Web アプリ
 
@@ -325,7 +325,7 @@ Cockpit からの GCS 接続確認・ARM・離陸・GOTO の手順は [BlueOS �
 
 ## 4.1. Web アプリを Extension 化（`/dronify-blueos`）
 
-AI が生成しただけのアプリでは、BlueOS 固有の要件が**満たされません**。本講座の中核がこの要件であり、Agent Skill **[`/dronify-blueos`](https://github.com/hfujikawa77/droneschool/blob/master/.claude/skills/dronify-blueos/SKILL.md)** がこれらを一問一答で確定 → 自動適用 → ローカルビルド検証まで行います（**Docker 化と Extension 化をまとめて適用**）。配布（build / push / install）は 4.2 で自分で行います。
+AI が生成しただけのアプリでは、BlueOS 固有の要件の多くが**満たされません**（④b・④c のうち一部は `build-prompt.md` にも含まれますが、BlueOS 向けの確認・補強をスキルで行います）。本講座の中核がこの要件であり、Agent Skill **[`/dronify-blueos`](https://github.com/hfujikawa77/droneschool/blob/master/.claude/skills/dronify-blueos/SKILL.md)** がこれらを一問一答で確定 → 自動適用 → ローカルビルド検証まで行います（**Docker 化と Extension 化をまとめて適用**）。配布（build / push / install）は 4.2 で自分で行います。
 
 > スキルの詳細仕様は [`SKILL.md`](https://github.com/hfujikawa77/droneschool/blob/master/.claude/skills/dronify-blueos/SKILL.md) を参照してください。
 
@@ -349,8 +349,8 @@ AI が生成しただけのアプリでは、BlueOS 固有の要件が**満た�
 | ②b | **`avoid_iframes: true`** | Webアプリ | このアプリは WebSocket を使うが、nginx の自動ルートは WS 非対応のため、iframe 経由ではなくポートへ直接アクセスさせる必要がある |
 | ③ | **`GET /` が 200 を返す** | BlueOS | Helper は `/` で生存確認する。200 以外だと `/register_service` を呼ばずメニューに出ない |
 | ④a | **`host.docker.internal` で MAVLink Server に接続** | BlueOS | コンテナからホスト側の MAVLink Server（内部 14550）へ到達するための接続先。BlueOS のコンテナ実行環境に起因 |
-| ④b | **`mode_mapping_byname` での明示マップ・自機のみ受信** | Webアプリ | 機体種別ごとのモード番号のずれ、複数 GCS 接続時の混信による mode/armed の点滅を防ぐための、このアプリ側の実装対策 |
-| ④c | **GCS の HEARTBEAT を 1 秒周期で送り続ける** | BlueOS | UDP（`udpout`）には接続確立がなく、MAVLink Server は直近に送信してきたクライアントにしか配信しない。接続時の 1 回だけだと 10 秒程度でテレメトリが止まる（TCP のローカル確認では不要） |
+| ④b | **`mode_mapping_byname` での明示マップ・自機のみ受信** | Webアプリ | 機体種別ごとのモード番号のずれ、複数 GCS 接続時の混信による mode/armed の点滅を防ぐための、このアプリ側の実装対策。自機のみ受信は `build-prompt.md` にも含まれる。モードの明示マップはスキルで補強 |
+| ④c | **GCS の HEARTBEAT を 1 秒周期で送り続ける** | BlueOS | UDP（`udpout`）には接続確立がなく、MAVLink Server は直近に送信してきたクライアントにしか配信しない。接続時の 1 回だけだと 10 秒程度でテレメトリが止まる（TCP のローカル確認では不要）。`build-prompt.md` にも 1 秒周期送信の指示は含まれるが、スキルで適用・検証する |
 | ⑤ | **Leaflet をローカル同梱** | Webアプリ | このアプリは Leaflet を CDN から読み込む実装のため。BlueOS ホットスポット接続中はネットに出られず CDN 不達になる（`L is not defined`）。なお地図タイル（OSM）はオフラインでは取得できず灰色表示になるが、マーカー・航跡は描画される（仕様どおり） |
 
 > **モードマップの落とし穴:** Plane の `GUIDED=15` を Copter に送ると Copter ではモード 15 が **AUTOTUNE** になり「Mode change to Autotune failed」になります（Copter は `GUIDED=4`）。これが `mode_mapping_byname` を使う理由です。
