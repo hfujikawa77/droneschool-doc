@@ -88,19 +88,19 @@ ls webapp-blueos/ .claude/skills/dronify-blueos/
 |---|---|---|
 | **Claude Code**（推奨） | 有償 | https://code.claude.com/docs/ja/quickstart#step-1-install-claude-code |
 | **Codex**（推奨） | 有償 | https://developers.openai.com/codex/cli#cli-setup |
-| **GitHub Copilot CLI** | — | https://docs.github.com/ja/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli |
+| **GitHub Copilot CLI** | Copilot プランによる | https://docs.github.com/ja/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli |
 
 > **インストール先は WSL（Ubuntu）です。** Windows 側ではなく、SITL や `droneschool` リポジトリと同じ WSL 環境にインストールしてください。
 >
 > Extension 化で使う `/dronify-blueos` は Claude Code の **Agent Skill**（`/コマンド` で起動）です。Codex / GitHub Copilot CLI では、`.claude/skills/dronify-blueos/SKILL.md` の内容を**プロンプトとして渡して**同じ手順を実行してください。
 
-**Vibe コーディングの安全ルール(重要)**
+**Vibe コーディングの安全ルール（重要）**
 
 AI エージェントは、指示のしかたによっては**作業フォルダの外のファイル(教材や他の受講生の成果物)を書き換え・削除してしまう**ことがあります。どのエージェントを使う場合も、次の3点を必ず守ってください。
 
 1. **必ず自分のワークフォルダで起動する** … `cd ~/GitHub/droneschool/workshop/<term_no>/<fname-lname>` してから起動する(リポジトリ直下で起動しない)
 2. **確認プロンプトをスキップしない** … コマンド実行やファイル編集の確認を省略する全自動モード(`--dangerously-skip-permissions` 等)は使わない
-3. **AI に作業させる前にコミットする** … `git add -A && git commit -m "wip"` しておけば、万一ファイルを壊されても `git restore` で戻せる(未コミットの変更は復旧できない)
+3. **AI に作業させる前にコミットする** … `git add -A && git commit -m "wip"` しておけば、万一ファイルを壊されても `git restore` で戻せる（未コミットの変更は復旧できない）
 
 > `droneschool` リポジトリには、Claude Code 向けのガードレール(ワークフォルダ外への変更・危険なコマンドを自動ブロックするフック)と、全エージェント共通のルールを書いた `CLAUDE.md` / `AGENTS.md` が同梱されています。ただしこれらは上記3点を守っていることが前提です。特に Codex / GitHub Copilot CLI ではフックが働かないため、各エージェント標準のサンドボックス・確認プロンプトを無効化しないことが重要です。
 
@@ -137,8 +137,9 @@ cp ~/GitHub/droneschool/webapp-blueos/build-prompt.md ./
 ```
 
 ```bash
-# ② ワークフォルダで AI コーディングエージェントを起動し、build-prompt.md で指示する
+# ② AI に作業させる前にコミットしてから、ワークフォルダでエージェントを起動し、build-prompt.md で指示する
 cd ~/GitHub/droneschool/workshop/<term_no>/<fname-lname>
+git add -A && git commit -m "wip"
 claude        # または codex / copilot（CLI 版）
 # → 「build-prompt.md の指示に従ってアプリを生成して」と依頼する
 ```
@@ -190,10 +191,10 @@ MAV_ENDPOINT=tcp:127.0.0.1:5762 uvicorn main:app --host 0.0.0.0 --port 9999
 
 | チェック | 内容 | 参照 |
 |--------|------|------|
-| ☐ | BlueOS が起動し、PC がホットスポット（`192.168.42.1`）に接続済み | 環境構築手順書 §2 |
-| ☐ | BlueOS のバージョンが `1.5.0-beta.43`（1.5 系の最新） | 環境構築手順書 §2.5 |
-| ☐ | SITL ボードを選択し、内蔵 SITL が起動済み（`START AUTOPILOT` 実行済み） | 環境構築手順書 §3.1〜3.2 |
-| ☐ | 内蔵 SITL の起動位置が Kawachi に設定済み（`SIM_OPOS_*`） | 環境構築手順書 §3.4 |
+| ☐ | BlueOS が起動し、PC がホットスポット（`192.168.42.1`）に接続済み | [環境構築手順書 §2](../drone-dev-env-setup-guide/blueos-dev-env-setup-guide.md#2-ラズパイの初期セットアップ) |
+| ☐ | BlueOS のバージョンが環境構築手順書で指定したバージョン（1.5 系 beta）である | [環境構築手順書 §2.5](../drone-dev-env-setup-guide/blueos-dev-env-setup-guide.md#25-blueosのバージョン切り替え) |
+| ☐ | SITL ボードを選択し、内蔵 SITL が起動済み（`START AUTOPILOT` 実行済み） | [環境構築手順書 §3.1〜3.2](../drone-dev-env-setup-guide/blueos-dev-env-setup-guide.md#31-sitlボードへの切り替え) |
+| ☐ | 内蔵 SITL の起動位置が Kawachi に設定済み（`SIM_OPOS_*`） | [環境構築手順書 §3.4](../drone-dev-env-setup-guide/blueos-dev-env-setup-guide.md#34-起動位置の設定ドローンフィールドkawachi) |
 
 ## 3.2. MAVLink Server ― エンドポイント追加と接続確認
 
@@ -257,7 +258,7 @@ BlueOS の **MAVLink Server** は、フライトコントローラー（また�
 
 この演習用に追加した `My UDP Server_14552` は、以降では使いません。エンドポイント右側の **ゴミ箱アイコン**で削除しておきます（Mission Planner も切断します）。
 
-> **以降の手順では既定の `UDP Server 14550` を使います。** Cockpit（3.4）や Extension（第4部）はこの 14550 を共有して接続します。14550 が一覧に無い場合は、②と同じ手順で `UDP Server 0.0.0.0:14550` を追加してください。
+> **以降の手順では既定の `UDP Server 14550` を使います。** Cockpit（3.4）や Extension（第4部）はこの 14550 を共有して接続します。14550 が一覧に無い場合は、②と同じ手順で **Port/Baudrate を `14550` に変えて**（Type `UDP Server`、IP/Device `0.0.0.0`）追加してください。
 
 **成果物:** エンドポイントの追加・接続・無効化・削除を通じて、MAVLink Server の配信のしくみを理解する
 
@@ -343,14 +344,14 @@ AI が生成しただけのアプリでは、BlueOS 固有の要件が**満た�
 
 | # | 要件 | 由来 | なぜ必要か |
 |---|------|------|-----------|
-| ① | **permissions LABEL（bridge + ポート固定）** | BlueOS | Kraken は LABEL を Docker API 設定としてそのまま使う。`avoid_iframes` で `http://<IP>:9999/` を直接開くためポートは固定（`HostPort:"9999"`） |
+| ① | **permissions LABEL（bridge + ポート固定 + `ExtraHosts`）** | BlueOS | Kraken は LABEL を Docker API 設定としてそのまま使う。`avoid_iframes` で `http://<IP>:9999/` を直接開くためポートは固定（`HostPort:"9999"`）。④a の `host.docker.internal` を解決するため `ExtraHosts: ["host.docker.internal:host-gateway"]` も必須（JSON 全文は 4.2 を参照。Dockerfile の LABEL と同一内容） |
 | ②a | **`/register_service` を実装** | BlueOS | Helper はこの JSON を見て左メニューを生成する（全 Extension 共通の必須要件） |
 | ②b | **`avoid_iframes: true`** | Webアプリ | このアプリは WebSocket を使うが、nginx の自動ルートは WS 非対応のため、iframe 経由ではなくポートへ直接アクセスさせる必要がある |
 | ③ | **`GET /` が 200 を返す** | BlueOS | Helper は `/` で生存確認する。200 以外だと `/register_service` を呼ばずメニューに出ない |
 | ④a | **`host.docker.internal` で MAVLink Server に接続** | BlueOS | コンテナからホスト側の MAVLink Server（内部 14550）へ到達するための接続先。BlueOS のコンテナ実行環境に起因 |
 | ④b | **`mode_mapping_byname` での明示マップ・自機のみ受信** | Webアプリ | 機体種別ごとのモード番号のずれ、複数 GCS 接続時の混信による mode/armed の点滅を防ぐための、このアプリ側の実装対策 |
 | ④c | **GCS の HEARTBEAT を 1 秒周期で送り続ける** | BlueOS | UDP（`udpout`）には接続確立がなく、MAVLink Server は直近に送信してきたクライアントにしか配信しない。接続時の 1 回だけだと 10 秒程度でテレメトリが止まる（TCP のローカル確認では不要） |
-| ⑤ | **Leaflet をローカル同梱** | Webアプリ | このアプリは Leaflet を CDN から読み込む実装のため。BlueOS ホットスポット接続中はネットに出られず CDN 不達になる（`L is not defined`） |
+| ⑤ | **Leaflet をローカル同梱** | Webアプリ | このアプリは Leaflet を CDN から読み込む実装のため。BlueOS ホットスポット接続中はネットに出られず CDN 不達になる（`L is not defined`）。なお地図タイル（OSM）はオフラインでは取得できず灰色表示になるが、マーカー・航跡は描画される（仕様どおり） |
 
 > **モードマップの落とし穴:** Plane の `GUIDED=15` を Copter に送ると Copter ではモード 15 が **AUTOTUNE** になり「Mode change to Autotune failed」になります（Copter は `GUIDED=4`）。これが `mode_mapping_byname` を使う理由です。
 >
@@ -362,6 +363,7 @@ AI が生成しただけのアプリでは、BlueOS 固有の要件が**満た�
 
 ```bash
 cd ~/GitHub/droneschool/workshop/<term_no>/<fname-lname>/drone-web-app
+git add -A && git commit -m "wip"   # AI に作業させる前にコミット
 claude        # Claude Code を起動
 # → /dronify-blueos を実行（アプリ名・ポート・機体種別などの一問一答に答える）
 ```
@@ -382,6 +384,8 @@ sim_vehicle.py -v Copter --console -L Kawachi
 ```bash
 # ② 完成版をワークフォルダにコピー（演習用。宿題で /dronify-blueos を適用済みの場合は不要）
 #    2.2 でコピーした Extension化前の drone-web-app を、Extension化後の内容で置き換える
+#    ⚠ 宿題で自作したアプリがある場合は rm -rf しないこと（自作アプリが消える）。先に ls で対象を確認する
+ls ~/GitHub/droneschool/workshop/<term_no>/<fname-lname>/drone-web-app
 rm -rf ~/GitHub/droneschool/workshop/<term_no>/<fname-lname>/drone-web-app
 cp -r ~/GitHub/droneschool/webapp-blueos/drone-web-app-blueos ~/GitHub/droneschool/workshop/<term_no>/<fname-lname>/drone-web-app
 ```
@@ -408,7 +412,7 @@ docker run --rm --network host -e MAV_ENDPOINT=tcp:127.0.0.1:5762 drone-web-app
 
 **Docker Hub へのイメージ公開**
 
-BlueOS は Docker Hub からイメージを pull するため、事前に公開しておきます。Raspberry Pi は arm64 のため、`docker buildx` で **マルチアーキ**ビルドして push します。
+BlueOS は Docker Hub からイメージを pull するため、事前に公開しておきます。以下の `<username>` は自分の Docker Hub ユーザー名です。Raspberry Pi は arm64 のため、`docker buildx` で **マルチアーキ**ビルドして push します。
 
 ```bash
 cd ~/GitHub/droneschool/workshop/<term_no>/<fname-lname>/drone-web-app   # 4.1 で Extension 化したアプリ（Dockerfile があるディレクトリ）
@@ -444,7 +448,7 @@ docker buildx build --platform linux/amd64,linux/arm64 --provenance=false \
 
 <div style="page-break-before:always"></div>
 
-4. 下部の JSON エディタ（初期値 `{}`）に、4.1 ①の `permissions` と同じ内容を入力する
+4. 下部の JSON エディタ（初期値 `{}`）に、4.1 ①の `permissions`（Dockerfile の LABEL と同じ内容）を入力する
 
    ```json
    {
@@ -482,7 +486,8 @@ docker buildx build --platform linux/amd64,linux/arm64 --provenance=false \
 | ARM/モード表示が点滅 | GCS の HEARTBEAT も拾っている | 受信を自機（target）に限定（4.1 ④b） |
 | ステータスが更新されなくなる（コマンドは遅れて動く） | HEARTBEAT を接続時に 1 回しか送っていない | GCS の HEARTBEAT を 1 秒周期で送り続ける（4.1 ④c） |
 | 地図が出ない | CDN（unpkg/OSM）に到達できない | Leaflet をローカル同梱（4.1 ⑤） |
-| VIEW LOGS がタイムアウト | アクセスログ肥大 | `uvicorn ... --no-access-log`（4.1） |
+| VIEW LOGS がタイムアウト | アクセスログ肥大 | `uvicorn ... --no-access-log`（4.1 の Dockerfile） |
+| WebSocket が繋がらずステータスが出ない | iframe 経由で開いている（nginx 自動ルートは WS 非対応） | `/register_service` で `avoid_iframes: true`（4.1 ②b） |
 | 内蔵 SITL で ARM できない／離陸しても高度が上がらない | 加速度キャリブレーション未実施、`sitl_frame` が `vectored` のまま | [BlueOS 環境構築手順書 §3.5](../drone-dev-env-setup-guide/blueos-dev-env-setup-guide.md#35-機体設定) を参照 |
 
 **成果物:** BlueOS 左メニューから開ける Drone Web App Extension
@@ -509,8 +514,8 @@ Drone Web App に、表示情報や運用機能を足していきます。
 |-----|---------|
 | GPS 異常 | `GPS_RAW_INT.fix_type < 3` |
 | バッテリー低下 | `SYS_STATUS.voltage_battery < 閾値` |
-| EKF 異常 | `EKF_STATUS_REPORT.flags` |
-| RC 喪失 | `RC_CHANNELS.rssi == 0` |
+| EKF 異常 | `EKF_STATUS_REPORT.flags`（位置・速度などの有効ビットが落ちていないか） |
+| RC 喪失 | `STATUSTEXT` の "Radio failsafe" や、`SYS_STATUS.onboard_control_sensors_health` の RC 受信ビット（`RC_CHANNELS.rssi` は 255＝不明の場合があり単独では不向き） |
 
 ## 5.2. ArduPilot 公式 Extension を読む
 
