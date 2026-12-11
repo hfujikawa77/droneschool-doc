@@ -171,7 +171,7 @@ MAV_ENDPOINT=tcp:127.0.0.1:5762 uvicorn main:app --host 127.0.0.1 --port 9999
 
 ![ローカル SITL で動作する Drone Web App](media/drone-webapp-010.png)
 
-> 接続先は環境変数 `MAV_ENDPOINT` で切り替えます。宿題で `build-prompt.md` から自分で生成したアプリも `MAV_ENDPOINT` に対応しており、未指定ならローカル SITL 用の既定値 `tcp:127.0.0.1:5762` に接続します（そのまま動きます）。一方、完成版（BlueOS 版を含む）は未指定だと BlueOS 用の既定値（`udpout:host.docker.internal:14550`）になるため、ローカルでは `tcp:127.0.0.1:5762` を明示します。**同じコード・同じイメージのまま、接続先だけを差し替えて** ローカル SITL（WSL）→ BlueOS 内蔵 SITL へ移行できるのがポイントです。
+> 接続先は環境変数 `MAV_ENDPOINT` で切り替えます。宿題で `build-prompt.md` から自分で生成したアプリも `MAV_ENDPOINT` に対応しており、未指定ならローカル SITL 用の既定値 `tcp:127.0.0.1:5762` に接続します（そのまま動きます）。一方、第4部で `/dronify-blueos` を適用すると既定値が BlueOS 用（`udpout:host.docker.internal:14550`）に差し替わります。完成版（BlueOS 版）も同様なので、ローカルでは `tcp:127.0.0.1:5762` を明示します。**同じコード・同じイメージのまま、接続先だけを差し替えて** ローカル SITL（WSL）→ BlueOS 内蔵 SITL へ移行できるのがポイントです。
 
 **成果物:** ローカル SITL で地図・テレメトリ・操作ができる Web アプリ
 
